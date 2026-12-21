@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MOVA
+
+### Capture. Organize. Do.
+
+MOVA is a minimalist task management application designed to help you capture thoughts, organize priorities, and focus on what matters.
+
+Built around the **Eisenhower Matrix**, MOVA provides a simple visual workspace to organize tasks into four quadrants based on importance and scheduling needs.
+
+## Features
+
+- **Quick Capture** — Capture tasks without interrupting your workflow.
+- **Eisenhower Matrix** — Organize tasks into four customizable categories.
+- **Drag & Drop** — Move tasks between quadrants intuitively.
+- **Important Tasks** — Highlight important tasks with a visual indicator.
+- **Due Dates** — Set deadlines and identify overdue tasks.
+- **Notes** — Add additional information to any task.
+- **Task Management** — Create, edit, complete, and delete tasks.
+- **Persistent Storage** — Keep your tasks synchronized with Supabase.
+- **Google Authentication** — Secure access through Google sign-in.
+- **Responsive Interface** — Minimalist design for desktop and mobile.
+
+## The Four Quadrants
+
+| Quadrant | Purpose |
+|---|---|
+| **Inbox** | Capture and organize new tasks. |
+| **Do** | Tasks that require action and attention. |
+| **Schedule** | Tasks with specific deadlines. |
+| **Reference** | Information and tasks to keep for later. |
+
+MOVA keeps task importance independent from task location, allowing you to organize your work according to your own priorities.
+
+## Tech Stack
+
+- **Framework:** Next.js
+- **Library:** React
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Database:** Supabase
+- **Authentication:** Supabase Auth / Google OAuth
+- **Icons:** Lucide React
+- **Deployment:** Vercel
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/mova.git
+cd mova
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure environment variables
+
+Create a `.env.local` file in the project root:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 4. Configure Supabase
+
+Create the `mv_tasks` table in your Supabase project.
+
+Configure Row Level Security (RLS) to ensure users can only access their own tasks.
+
+Configure Google OAuth in Supabase Authentication.
+
+### 5. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+MOVA uses Supabase PostgreSQL to persist tasks.
 
-## Learn More
+Each task belongs to an authenticated user and contains:
 
-To learn more about Next.js, take a look at the following resources:
+- `id`
+- `user_id`
+- `title`
+- `important`
+- `due_date`
+- `note`
+- `completed`
+- `quadrant`
+- `created_at`
+- `updated_at`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Row Level Security protects user data.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deployment
 
-## Deploy on Vercel
+MOVA can be deployed to [Vercel](https://vercel.com).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Import the repository into Vercel.
+2. Configure the Supabase environment variables.
+3. Configure the production URL in Supabase Authentication.
+4. Deploy the application.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Philosophy
+
+MOVA is built around a simple idea:
+
+**Capture everything. Organize intentionally. Focus on what matters.**
+
+No unnecessary complexity. Just a clear space to think, organize, and get things done.
+
+---
+
+Built with focus and simplicity.
