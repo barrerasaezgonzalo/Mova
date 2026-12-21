@@ -120,3 +120,5 @@ No unnecessary complexity. Just a clear space to think, organize, and get things
 ---
 
 Built with focus and simplicity.
+
+<img width="1530" height="882" alt="Mova" src="https://github.com/user-attachments/assets/0272442b-8535-4fd3-8059-a937c98dba58" />
