@@ -46,7 +46,7 @@ MOVA keeps task importance independent from task location, allowing you to organ
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/mova.git
+git clone https://github.com/barrerasaezgonzalo/Mova.git
 cd mova
 ```
 
