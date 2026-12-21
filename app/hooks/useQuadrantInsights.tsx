@@ -95,12 +95,16 @@ export function useQuadrantInsights(tasks: Task[]) {
                     signal: controller.signal,
                     body: JSON.stringify({ tasks: payload }),
                 });
-
+                const responseText = await response.text();
+                
+                console.log("STATUS:", response.status);
+                console.log("API RESPONSE:", responseText);
+                
                 if (!response.ok) {
-                    throw new Error(`Insights request failed (${response.status})`);
+                    throw new Error(responseText);
                 }
-
-                const data = (await response.json()) as InsightsResponse;
+                
+                const data = JSON.parse(responseText) as InsightsResponse;
                 const source: Record<string, unknown> =
                     data.insights && typeof data.insights === "object"
                         ? (data.insights as Record<string, unknown>)
