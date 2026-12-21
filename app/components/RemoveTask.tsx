@@ -22,7 +22,7 @@ export function RemoveTask() {
               Delete task?
             </h3>
             <p className="mt-2 text-sm text-zinc-400">
-              <span className="font-medium text-zinc-200 break-words">{taskToDelete.title}</span> will be deleted. This action cannot be undone.
+              <span className="font-medium text-zinc-200 wrap-break-word">{taskToDelete.title}</span> will be deleted. This action cannot be undone.
             </p>
             <div className="mt-6 flex justify-end gap-2.5 pt-4 border-t border-white/10 ">
               <button

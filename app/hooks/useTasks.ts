@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -16,10 +15,27 @@ import {
     deleteTask
 } from "../services/Tasks";
 
+function getErrorMessage(error: unknown): string {
+    if (error instanceof Error) return error.message;
+    if (typeof error === "object" && error !== null) {
+        const record = error as {
+            message?: string;
+            code?: string;
+            details?: string;
+        };
+        return [record.code, record.message, record.details]
+            .filter((part): part is string => Boolean(part))
+            .join(" | ") || "Unknown error";
+    }
+    return String(error);
+}
+
 export function useTasks() {
     const { user } = useAuth();
+    const userId = user?.id ?? null;
 
     const [tasks, setTasks] = useState<Task[]>([]);
+    const [tasksError, setTasksError] = useState<string | null>(null);
     const [title, setTitle] = useState<string>("");
     const [important, setImportant] = useState<boolean>(false);
     const [dueDate, setDueDate] = useState<string>("");
@@ -31,24 +47,27 @@ export function useTasks() {
     const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
     const [logoutUser, setLogoutUser] = useState(false);
 
-    // Cargar tareas
     useEffect(() => {
         let active = true;
 
         const loadTasks = async () => {
-            if (!user) {
+            if (!userId) {
                 setTasks([]);
                 return;
             }
 
             try {
+                setTasksError(null);
                 const data = await getTasks();
 
                 if (active) {
                     setTasks(data);
                 }
             } catch (error) {
-                console.error("Error loading tasks:", error);
+                console.error("Error loading tasks:", getErrorMessage(error));
+                if (active) {
+                    setTasksError(getErrorMessage(error));
+                }
             }
         };
 
@@ -57,15 +76,14 @@ export function useTasks() {
         return () => {
             active = false;
         };
-    }, [user]);
+    }, [userId]);
 
-    // Crear tarea
     const handleAddTask = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         const trimmedTitle = title.trim();
 
-        if (!trimmedTitle || !user) return;
+        if (!trimmedTitle || !userId) return;
 
         const newTask: Omit<Task, "id"> = {
             title: trimmedTitle,
@@ -73,22 +91,24 @@ export function useTasks() {
             dueDate,
             note: "",
             completed: false,
-            quadrant: important ? "do" : "inbox",
+            quadrant: (important ? "action" : "inbox") as QuadrantId,
         };
 
         try {
-            const createdTask = await createTask(user.id, newTask);
+            setTasksError(null);
+            const createdTask = await createTask(userId, newTask);
 
             setTasks((prev) => [createdTask, ...prev]);
             setTitle("");
             setImportant(false);
             setDueDate("");
         } catch (error) {
-            console.error("Error creating task:", error);
+            const message = getErrorMessage(error);
+            console.error("Error creating task:", message);
+            setTasksError(message);
         }
     };
 
-    // Completar tarea
     const handleToggleComplete = async (id: string) => {
         const task = tasks.find((item) => item.id === id);
 
@@ -108,28 +128,24 @@ export function useTasks() {
                 )
             );
         } catch (error) {
-            console.error("Error completing task:", error);
+            console.error("Error completing task:", getErrorMessage(error));
         }
     };
 
-    // Mostrar / ocultar nota
     const handleToggleNote = (id: string) => {
         setExpandedTaskId((prev) => (prev === id ? null : id));
     };
 
-    // Logout
     const handleLogoutUser = () => {
         setLogoutUser(true);
         setOpenMenuId(null);
     };
 
-    // Solicitar eliminación
     const handleRequestDelete = (task: Task) => {
         setTaskToDelete(task);
         setOpenMenuId(null);
     };
 
-    // Confirmar eliminación
     const handleConfirmDelete = async () => {
         if (!taskToDelete) return;
 
@@ -146,17 +162,15 @@ export function useTasks() {
 
             setTaskToDelete(null);
         } catch (error) {
-            console.error("Error deleting task:", error);
+            console.error("Error deleting task:", getErrorMessage(error));
         }
     };
 
-    // Abrir edición
     const handleOpenEdit = (task: Task) => {
         setEditingTask({ ...task });
         setOpenMenuId(null);
     };
 
-    // Guardar edición
     const handleSaveEdit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -165,7 +179,7 @@ export function useTasks() {
         const updatedTask: Task = {
             ...editingTask,
             title: editingTask.title.trim(),
-            quadrant: editingTask.important ? "do" : editingTask.quadrant,
+            quadrant: (editingTask.important ? "action" : editingTask.quadrant) as QuadrantId,
         };
 
         try {
@@ -179,11 +193,10 @@ export function useTasks() {
 
             setEditingTask(null);
         } catch (error) {
-            console.error("Error updating task:", error);
+            console.error("Error updating task:", getErrorMessage(error));
         }
     };
 
-    // Drag & Drop
     const handleDragStart = (e: DragEvent<HTMLLIElement>, taskId: string) => {
         setDraggedTaskId(taskId);
         e.dataTransfer.setData("text/plain", taskId);
@@ -216,6 +229,7 @@ export function useTasks() {
 
         if (!taskId) return;
 
+        const previousTasks = tasks;
         const task = tasks.find((item) => item.id === taskId);
 
         setDraggedTaskId(null);
@@ -228,16 +242,18 @@ export function useTasks() {
             quadrant: targetQuadrant,
         };
 
+        setTasks((prev) =>
+            prev.map((item) => (item.id === taskId ? updatedTask : item))
+        );
+
         try {
             await updateTask(updatedTask);
-
-            setTasks((prev) =>
-                prev.map((item) =>
-                    item.id === taskId ? updatedTask : item
-                )
-            );
+            setTasksError(null);
         } catch (error) {
-            console.error("Error moving task:", error);
+            const message = getErrorMessage(error);
+            console.error("Error moving task:", message);
+            setTasksError(message);
+            setTasks(previousTasks);
         }
     };
 
@@ -245,6 +261,7 @@ export function useTasks() {
         openMenuId,
         setOpenMenuId,
         tasks,
+        tasksError,
         setTasks,
         expandedTaskId,
         setExpandedTaskId,

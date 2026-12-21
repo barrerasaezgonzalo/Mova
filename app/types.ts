@@ -1,5 +1,5 @@
 
-export type QuadrantId = 'inbox' | 'do' | 'schedule' | 'reference';
+export type QuadrantId = 'inbox' | 'action' | 'schedule' | 'reference';
 
 export interface Task {
   id: string;
@@ -9,11 +9,4 @@ export interface Task {
   note: string;
   completed: boolean;
   quadrant: QuadrantId;
-}
-
-export interface QuadrantConfig {
-  id: QuadrantId;
-  title: string;
-  headerClass: string;
-  badgeClass: string;
 }
