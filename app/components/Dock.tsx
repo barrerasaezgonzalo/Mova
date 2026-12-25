@@ -11,18 +11,18 @@ export function Dock() {
         rel="noopener noreferrer"
         className="cursor-pointer text-zinc-500 transition hover:text-white"
       >
-        <Image src="/g.png" alt="Portfolio" width={20} height={20} />
+        <Image src="/g.png" alt="" width={20} height={20} />
       </Link>
 
       <div className="flex max-h-0 flex-col items-center gap-4 overflow-hidden opacity-0 transition-all duration-1200 group-hover:max-h-60 group-hover:py-1 group-hover:opacity-100 group-focus-within:max-h-60 group-focus-within:py-1 group-focus-within:opacity-100">
         <Link
           href="https://talo-plum.vercel.app/login"
-          title="A personal wellness application that turns how you feel into small, concrete, and realistic actions."
+          title="Tansforms any learning goal into a structured, personalized course using artificial intelligence."
           target="_blank"
           rel="noopener noreferrer"
           className="cursor-pointer pt-4 text-zinc-500 transition hover:text-white"
         >
-          <Image src="/talo.png" alt="Talo" width={20} height={20} />
+          <Image src="/talo.png" alt="" width={20} height={20} />
         </Link>
 
         <Link
@@ -32,22 +32,17 @@ export function Dock() {
           rel="noopener noreferrer"
           className="cursor-pointer text-zinc-500 transition hover:text-white"
         >
-          <Image
-            src="/password-api.png"
-            alt="Password Security API"
-            width={20}
-            height={20}
-          />
+          <Image src="/password-api.png" alt="" width={20} height={20} />
         </Link>
 
         <Link
           href="https://refine-steel.vercel.app/"
-          title="Turn rough ideas into better prompts."
+          title="prompt refinement tool designed to help users transform incomplete ideas into clear, structured, and actionable prompts."
           target="_blank"
           rel="noopener noreferrer"
           className="cursor-pointer text-zinc-500 transition hover:text-white"
         >
-          <Image src="/refine.png" alt="Refine" width={20} height={20} />
+          <Image src="/refine.png" alt="" width={20} height={20} />
         </Link>
 
         <Link
@@ -57,7 +52,17 @@ export function Dock() {
           rel="noopener noreferrer"
           className="cursor-pointer text-zinc-500 transition hover:text-white"
         >
-          <Image src="/rise.png" alt="Rise" width={20} height={15} />
+          <Image src="/rise.png" alt="" width={20} height={15} />
+        </Link>
+
+        <Link
+          href="https://mova-sepia.vercel.app/"
+          title="A minimalist task management application designed to help you capture thoughts, organize priorities, and focus on what matters."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="cursor-pointer text-zinc-500 transition hover:text-white"
+        >
+          <Image src="/mova.png" alt="" width={20} height={15} />
         </Link>
       </div>
     </div>
