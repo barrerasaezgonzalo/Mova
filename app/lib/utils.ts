@@ -5,9 +5,15 @@ export function formatDate(date: string): string {
   return `${day}-${month}-${year}`;
 }
 
-export function isOverdue(date: string): boolean {
-  if (!date) return false;
+export function getOverdueDays(date: string): number {
+  if (!date) return 0;
 
-  const today = new Date().toISOString().split("T")[0];
-  return date < today;
+  const today = new Date();
+  const dueDate = new Date(`${date}T00:00:00`);
+
+  today.setHours(0, 0, 0, 0);
+
+  const diff = today.getTime() - dueDate.getTime();
+
+  return diff > 0 ? Math.floor(diff / (1000 * 60 * 60 * 24)) : 0;
 }

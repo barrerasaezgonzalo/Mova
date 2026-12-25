@@ -1,52 +1,127 @@
-# Mova
+# MOVA
 
-A GTD-inspired task board built with Next.js, React, and TypeScript, organized around four quadrants (`inbox`, `action`, `schedule`, and `reference`) with AI-assisted note rewriting and per-quadrant summaries.
+### Capture. Organize. Do.
+
+MOVA is a minimalist task management application designed to help you capture thoughts, organize priorities, and focus on what matters.
+
+Built around the **Eisenhower Matrix**, MOVA provides a simple visual workspace to organize tasks into four quadrants based on importance and scheduling needs.
 
 ## Features
 
-- **Four-quadrant GTD board:** Organize tasks across `inbox`, `action`, `schedule`, and `reference` with drag-and-drop, completion toggles, due dates, and priority flags.
-- **Task editor (`EditTask`):** Update titles, due dates, importance, and notes in a modal workflow.
-- **AI note improvement:** Rewrite and structure task notes into actionable bullet lists via `/api/improve-note`, with one-click rollback to the original note.
-- **Quadrant insights:** Generate concise summaries per quadrant via `/api/quadrant-insights` with manual refresh support.
+- **Quick Capture** — Capture tasks quickly and keep your workflow moving.
+- **Eisenhower Matrix** — Organize tasks into four customizable categories.
+- **Drag & Drop** — Move tasks between quadrants intuitively.
+- **Important Tasks** — Highlight important tasks with a visual indicator.
+- **Due Dates** — Set deadlines and identify overdue tasks.
+- **Notes** — Add additional information to any task.
+- **AI Note Enhancement** — Improve and structure task notes with AI assistance.
+- **AI Recommendations** — Get AI-powered suggestions to help prioritize and organize your tasks.
+- **Task Management** — Create, edit, complete, and delete tasks.
+- **Persistent Storage** — Keep your tasks synchronized with Supabase.
+- **Google Authentication** — Secure access through Google sign-in.
+- **Responsive Interface** — Minimalist design for desktop and mobile.
+
+## The Four Quadrants
+
+| Quadrant | Purpose |
+|---|---|
+| **Inbox** | Capture and organize new tasks. |
+| **Do** | Tasks that require action and attention. |
+| **Schedule** | Tasks with specific deadlines. |
+| **Reference** | Information and tasks to keep for later. |
+
+MOVA keeps task importance independent from task location, allowing you to organize your work according to your own priorities.
 
 ## Tech Stack
 
-- **Framework:** Next.js (App Router)
-- **Language:** TypeScript (strict typing, no `any`)
-- **UI & Icons:** React, Tailwind CSS, Lucide React
-- **AI Provider:** Groq API (`openai/gpt-oss-120b` via REST endpoints)
-- **Quality & Hygiene:** ESLint, Next.js build, Knip
+- **Framework:** Next.js
+- **Library:** React
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **Database:** Supabase
+- **Authentication:** Supabase Auth / Google OAuth
+- **Icons:** Lucide React
+- **Deployment:** Vercel
 
 ## Getting Started
 
-1. Install dependencies:
+### 1. Clone the repository
 
-   npm install
+```bash
+git clone https://github.com/barrerasaezgonzalo/mova.git
+cd mova
+```
 
-2. Configure environment variables in `.env.local`:
+### 2. Install dependencies
 
-   GROQ_API_KEY=your_groq_api_key
+```bash
+npm install
+```
 
-3. Start the development server:
+### 3. Configure environment variables
 
-   npm run dev
+Create a `.env.local` file in the project root:
 
-## Scripts & Checks
+```env
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+GROQ_API_KEY=your_groq_api_key
+```
 
-- `npm run dev` — Run the local development server.
-- `npm run build` — Create the production build.
-- `npm run lint` — Run ESLint across the codebase.
-- `npx knip` — Detect unused files, dependencies, and exports.
+### 4. Configure Supabase
 
-## API Routes
+Create the `mv_tasks` table in your Supabase project.
 
-- `POST /api/improve-note` — Accepts task context (`title`, `dueDate`, `important`, `note`) and returns `{ note }` formatted as a concise bulleted list, with a deterministic fallback if the API key is missing or the request fails.
-- `POST /api/quadrant-insights` — Accepts the current task list and returns per-quadrant insights normalized to `inbox`, `action`, `schedule`, and `reference`.
+Configure Row Level Security (RLS) to ensure users can only access their own tasks.
 
-## Project Structure
+Configure Google OAuth in Supabase Authentication.
 
-- `app/components/tasks/EditTask.tsx` — Task edit modal with AI note rewriting and undo support.
-- `app/hooks/useTasks.ts` — Task CRUD, drag-and-drop quadrant transitions, and modal state.
-- `app/hooks/useQuadrantInsights.ts` — Debounced/keyed fetching and normalization of quadrant insights.
-- `app/api/improve-note/route.ts` — Server route for note improvement.
-- `app/api/quadrant-insights/route.ts` — Server route for quadrant summaries.
+### 5. Run the development server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Database
+
+MOVA uses Supabase PostgreSQL to persist tasks.
+
+Each task belongs to an authenticated user and contains:
+
+- `id`
+- `user_id`
+- `title`
+- `important`
+- `due_date`
+- `note`
+- `completed`
+- `quadrant`
+- `created_at`
+- `updated_at`
+
+Row Level Security protects user data.
+
+## Deployment
+
+MOVA can be deployed to [Vercel](https://vercel.com).
+
+1. Import the repository into Vercel.
+2. Configure the Supabase environment variables.
+3. Configure the production URL in Supabase Authentication.
+4. Deploy the application.
+
+## Philosophy
+
+MOVA is built around a simple idea:
+
+**Capture everything. Organize intentionally. Focus on what matters.**
+
+No unnecessary complexity. Just a clear space to think, organize, and get things done.
+
+---
+
+Built with focus and simplicity.
+
+<img width="1530" height="882" alt="Mova" src="https://github.com/user-attachments/assets/0272442b-8535-4fd3-8059-a937c98dba58" />

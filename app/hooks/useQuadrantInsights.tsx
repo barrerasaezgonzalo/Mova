@@ -1,146 +1,100 @@
+
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { QUADRANTS } from "@/app/constants";
-import type { QuadrantId, Task } from "@/app/types";
+import { useCallback, useState } from "react";
+import type { InsightsMap, InsightsResponse, LoadingMap, QuadrantId, SerializedTaskPayload, Task } from "@/app/types";
 
-type InsightsMap = Partial<Record<string, string>>;
 
-interface InsightsResponse {
-    insights?: InsightsMap;
-    inbox?: string;
-    action?: string;
-    schedule?: string;
-    reference?: string;
-    INBOX?: string;
-    ACTION?: string;
-    SCHEDULE?: string;
-    REFERENCE?: string;
-}
-
-interface SerializedTaskPayload {
-    id: string;
-    title: string;
-    quadrant: QuadrantId;
-    completed: boolean;
-    important: boolean;
-    dueDate: string | null;
-}
-
-function normalizeQuadrantKey(value: string): QuadrantId {
-    const lower = value.trim().toLowerCase();
-    if (lower === "do" || lower === "action") return "action" as QuadrantId;
-    if (lower === "inbox" || lower === "schedule" || lower === "reference") {
-        return lower as QuadrantId;
-    }
-    return "inbox" as QuadrantId;
-}
-
-function buildEmptyInsights(): Record<QuadrantId, string> {
+function buildEmptyInsights(): InsightsMap {
     return {
-        inbox: "",
-        action: "",
-        schedule: "",
-        reference: "",
-    } as Record<QuadrantId, string>;
+        INBOX: "",
+        ACTION: "",
+        SCHEDULE: "",
+        REFERENCE: "",
+    };
+}
+
+function buildLoadingState(): LoadingMap {
+    return {
+        INBOX: false,
+        ACTION: false,
+        SCHEDULE: false,
+        REFERENCE: false,
+    };
 }
 
 export function useQuadrantInsights(tasks: Task[]) {
-    const [insights, setInsights] = useState<Record<QuadrantId, string>>(
-        () => buildEmptyInsights()
+    const [insights, setInsights] = useState<InsightsMap>(
+        buildEmptyInsights
     );
-    const [isLoadingInsights, setIsLoadingInsights] = useState<boolean>(false);
-    const [refreshNonce, setRefreshNonce] = useState<number>(0);
-    const requestIdRef = useRef<number>(0);
 
-    const refreshInsights = useCallback(() => {
-        setIsLoadingInsights(true);
-        setInsights(buildEmptyInsights());
-        setRefreshNonce((prev) => prev + 1);
-    }, []);
+    const [loading, setLoading] = useState<LoadingMap>(
+        buildLoadingState
+    );
 
-    const serializedTasks = useMemo<string>(() => {
-        const payload: SerializedTaskPayload[] = tasks.map((t) => ({
-            id: t.id,
-            title: t.title,
-            quadrant: normalizeQuadrantKey(String(t.quadrant)),
-            completed: Boolean(t.completed),
-            important: Boolean(t.important),
-            dueDate: t.dueDate,
-        }));
-        return JSON.stringify(payload);
-    }, [tasks]);
+    const generateInsight = useCallback(
+        async (quadrant: QuadrantId): Promise<void> => {
+            if (loading[quadrant]) return;
 
-    useEffect(() => {
-        const currentRequestId = ++requestIdRef.current;
-        const controller = new AbortController();
+            const quadrantTasks = tasks.filter(
+                (task) => task.quadrant === quadrant
+            );
 
-        const timer = setTimeout(async () => {
-            if (requestIdRef.current !== currentRequestId) return;
+            if (quadrantTasks.length === 0) return;
 
-            setIsLoadingInsights(true);
-            setInsights(buildEmptyInsights());
-
-            const payload = JSON.parse(serializedTasks) as SerializedTaskPayload[];
-
-            if (payload.length === 0) {
-                setIsLoadingInsights(false);
-                return;
-            }
+            setLoading((prev) => ({
+                ...prev,
+                [quadrant]: true,
+            }));
 
             try {
+                const payload: SerializedTaskPayload[] = quadrantTasks.map(
+                    (task) => ({
+                        id: task.id,
+                        title: task.title,
+                        quadrant: task.quadrant,
+                        completed: task.completed,
+                        important: task.important,
+                        dueDate: task.dueDate || null,
+                    })
+                );
+
                 const response = await fetch("/api/quadrant-insights", {
                     method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    signal: controller.signal,
-                    body: JSON.stringify({ tasks: payload }),
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        quadrant,
+                        tasks: payload,
+                    }),
                 });
-                const responseText = await response.text();
-                
-                console.log("STATUS:", response.status);
-                console.log("API RESPONSE:", responseText);
-                
+
+                const data = (await response.json()) as InsightsResponse;
+
                 if (!response.ok) {
-                    throw new Error(responseText);
-                }
-                
-                const data = JSON.parse(responseText) as InsightsResponse;
-                const source: Record<string, unknown> =
-                    data.insights && typeof data.insights === "object"
-                        ? (data.insights as Record<string, unknown>)
-                        : (data as Record<string, unknown>);
-                const next = buildEmptyInsights();
-
-                for (const quadrant of QUADRANTS) {
-                    const key = normalizeQuadrantKey(String(quadrant.id));
-                    next[key] = "";
+                    throw new Error(data.error ?? "AI request failed");
                 }
 
-                for (const [rawKey, text] of Object.entries(source)) {
-                    if (rawKey === "insights") continue;
-                    if (typeof text === "string" && text.trim().length > 0) {
-                        next[normalizeQuadrantKey(rawKey)] = text.trim();
-                    }
-                }
-
-                if (requestIdRef.current === currentRequestId) {
-                    setInsights(next);
-                }
+                setInsights((prev) => ({
+                    ...prev,
+                    [quadrant]: data.insight ?? "",
+                }));
             } catch (error) {
-                if (controller.signal.aborted) return;
-                console.error("Error loading quadrant insights:", error);
+                console.error("Error generating quadrant insight:", error);
             } finally {
-                if (requestIdRef.current === currentRequestId) {
-                    setIsLoadingInsights(false);
-                }
+                setLoading((prev) => ({
+                    ...prev,
+                    [quadrant]: false,
+                }));
             }
-        }, 0);
+        },
+        [tasks, loading]
+    );
 
-        return () => {
-            clearTimeout(timer);
-            controller.abort();
-        };
-    }, [serializedTasks, refreshNonce]);
-
-    return { insights, isLoadingInsights, refreshInsights };
+    return {
+        insights,
+        loading,
+        generateInsight,
+    };
 }
