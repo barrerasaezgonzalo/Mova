@@ -27,9 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AuthProvider>
-          <TasksProvider>
-            {children}
-          </TasksProvider>
+          <TasksProvider>{children}</TasksProvider>
         </AuthProvider>
       </body>
     </html>

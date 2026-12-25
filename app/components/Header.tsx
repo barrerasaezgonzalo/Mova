@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { Search } from "./Search";
 
 export function Header() {
-  const { handleLogoutUser} = useTasksContext();
+  const { handleLogoutUser } = useTasksContext();
 
   return (
     <header className="flex items-center justify-between">
@@ -13,7 +13,7 @@ export function Header() {
         </h1>
         <p className="text-sm text-zinc-400">Capture. Organize. Do.</p>
       </div>
-      
+
       <Search />
       <div
         onClick={handleLogoutUser}

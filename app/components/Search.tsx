@@ -1,7 +1,7 @@
 import { X } from "lucide-react";
 import { useTasksContext } from "../providers/TasksProvider";
 
-export function Search() { 
+export function Search() {
   const { search, setSearch } = useTasksContext();
 
   return (
@@ -28,5 +28,5 @@ export function Search() {
         )}
       </div>
     </div>
-  )
+  );
 }

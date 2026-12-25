@@ -15,13 +15,13 @@ export async function POST(request: Request) {
   const sourceText = rawNote || rawTitle;
 
   const systemPrompt = [
-  "Eres un asistente de notas para Mova (GTD).",
-  "Devuelve ÚNICAMENTE un JSON válido con la forma: {\"note\": \"...\"}.",
-  "El campo \"note\" SIEMPRE debe ser un string con 3 a 5 viñetas en español, separadas por saltos de línea (\\n), cada una empezando con \"- \".",
-  "PROHIBIDO devolver una sola línea o copiar el texto original tal cual.",
-  "Transforma la nota o el título en un plan o checklist accionable y concreto.",
-  "Ejemplo: {\"note\": \"- Definir nivel actual (A2/B1)\\n- Practicar 20 min de listening diario\\n- Hacer speaking con IA o intercambio\\n- Anotar 5 frases nuevas por sesión\"}",
-].join(" ");
+    "Eres un asistente de notas para Mova (GTD).",
+    'Devuelve ÚNICAMENTE un JSON válido con la forma: {"note": "..."}.',
+    'El campo "note" SIEMPRE debe ser un string con 3 a 5 viñetas en español, separadas por saltos de línea (\\n), cada una empezando con "- ".',
+    "PROHIBIDO devolver una sola línea o copiar el texto original tal cual.",
+    "Transforma la nota o el título en un plan o checklist accionable y concreto.",
+    'Ejemplo: {"note": "- Definir nivel actual (A2/B1)\\n- Practicar 20 min de listening diario\\n- Hacer speaking con IA o intercambio\\n- Anotar 5 frases nuevas por sesión"}',
+  ].join(" ");
 
   if (!sourceText) {
     return NextResponse.json({ error: "Note is required" }, { status: 400 });
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
               content: JSON.stringify({
                 title: rawTitle,
                 dueDate: typeof body.dueDate === "string" ? body.dueDate : null,
-                important: Boolean(body.important),
+                featured: Boolean(body.featured),
                 note: sourceText,
               }),
             },

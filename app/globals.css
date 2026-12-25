@@ -56,6 +56,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   height: 18px;
 }
 
-*{
-/* border: 1px solid red; */
+* {
+  /* border: 1px solid red; */
 }

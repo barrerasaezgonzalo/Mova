@@ -1,4 +1,3 @@
-
 "use client";
 
 import { QUADRANTS } from "@/app/constants";
@@ -17,22 +16,26 @@ export function QuadrantList() {
     handleDrop,
   } = useTasksContext();
 
-  const { insights, loading, generateInsight } =
-    useQuadrantInsights(tasks);
+  const { insights, loading, generateInsight } = useQuadrantInsights(tasks);
 
   return (
     <div className="grid w-full flex-1 grid-cols-1 gap-5 md:grid-cols-2">
       {QUADRANTS.map((quadrant) => {
-        const quadrantKey = String(
-          quadrant.id
-        ).toLowerCase() as QuadrantId;
+        const quadrantKey = String(quadrant.id).toUpperCase() as QuadrantId;
 
-        const quadrantTasks = tasks.filter(
-          (task) => task.quadrant === quadrantKey
-        );
+        const quadrantTasks = tasks
+          .filter((task) => task.quadrant === quadrantKey)
+          .sort((a, b) => {
+            if (a.featured !== b.featured) {
+              return Number(b.featured) - Number(a.featured);
+            }
 
-        const isOver =
-          String(dragOverQuadrant).toLowerCase() === quadrantKey;
+            return (a.dueDate || "9999-12-31").localeCompare(
+              b.dueDate || "9999-12-31",
+            );
+          });
+
+        const isOver = String(dragOverQuadrant).toLowerCase() === quadrantKey;
 
         const aiText = insights[quadrantKey];
         const isLoading = loading[quadrantKey];
@@ -43,10 +46,9 @@ export function QuadrantList() {
             onDragOver={(e) => handleDragOver(e, quadrantKey)}
             onDragLeave={handleDragLeave}
             onDrop={(e) => handleDrop(e, quadrantKey)}
-            className={`flex h-80 min-h-0 flex-col overflow-hidden rounded-xl border bg-zinc-900 shadow-lg transition-colors ${isOver
-                ? "border-orange-500"
-                : "border-white/20"
-              }`}
+            className={`flex h-80 min-h-0 flex-col overflow-hidden rounded-xl border bg-zinc-900 shadow-lg transition-colors ${
+              isOver ? "border-orange-500" : "border-white/20"
+            }`}
           >
             <div
               className={`flex flex-col gap-2 px-5 py-3.5 ${quadrant.headerClass}`}
@@ -62,7 +64,6 @@ export function QuadrantList() {
                   {quadrantTasks.length}
                 </span>
               </div>
-
 
               {quadrantTasks.length > 0 && (
                 <div className="flex items-center gap-2">
@@ -99,7 +100,6 @@ export function QuadrantList() {
                   )}
                 </div>
               )}
-
             </div>
 
             <ul className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto p-4">
@@ -109,10 +109,7 @@ export function QuadrantList() {
                 </li>
               ) : (
                 quadrantTasks.map((task) => (
-                  <QuadrantTasks
-                    key={task.id}
-                    task={task}
-                  />
+                  <QuadrantTasks key={task.id} task={task} />
                 ))
               )}
             </ul>

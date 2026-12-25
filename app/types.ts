@@ -1,9 +1,7 @@
-
-
 export interface Task {
   id: string;
   title: string;
-  important: boolean;
+  featured: boolean;
   dueDate: string;
   note: string;
   completed: boolean;
@@ -14,23 +12,23 @@ export type InsightsMap = Record<QuadrantId, string>;
 export type LoadingMap = Record<QuadrantId, boolean>;
 
 export interface SerializedTaskPayload {
-    id: string;
-    title: string;
-    quadrant: QuadrantId;
-    completed: boolean;
-    important: boolean;
-    dueDate: string | null;
+  id: string;
+  title: string;
+  quadrant: QuadrantId;
+  completed: boolean;
+  featured: boolean;
+  dueDate: string | null;
 }
 
 export interface InsightsResponse {
-    insight?: string;
-    error?: string;
+  insight?: string;
+  error?: string;
 }
 
 export interface ImproveNoteRequest {
   title?: unknown;
   dueDate?: unknown;
-  important?: unknown;
+  featured?: unknown;
   note?: unknown;
 }
 
@@ -42,28 +40,27 @@ export interface GroqChatCompletionResponse {
   }>;
 }
 
-export type QuadrantId = "INBOX" | "ACTION" | "SCHEDULE" | "REFERENCE";
+export type QuadrantId = "INBOX" | "ACTION" | "QUEUED" | "IDEAS";
 
 interface RawTaskPayload {
-    id?: unknown;
-    title?: unknown;
-    quadrant?: unknown;
-    completed?: unknown;
-    important?: unknown;
-    dueDate?: unknown;
+  id?: unknown;
+  title?: unknown;
+  quadrant?: unknown;
+  completed?: unknown;
+  featured?: unknown;
+  dueDate?: unknown;
 }
 
 export interface TaskPayload {
-    id: string;
-    title: string;
-    quadrant: QuadrantId;
-    completed: boolean;
-    important: boolean;
-    dueDate: string | null;
+  id: string;
+  title: string;
+  quadrant: QuadrantId;
+  completed: boolean;
+  featured: boolean;
+  dueDate: string | null;
 }
 
 export interface QuadrantInsightsRequest {
-    quadrant?: unknown;
-    tasks?: RawTaskPayload[];
+  quadrant?: unknown;
+  tasks?: RawTaskPayload[];
 }
-

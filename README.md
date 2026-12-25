@@ -23,12 +23,12 @@ Built around the **Eisenhower Matrix**, MOVA provides a simple visual workspace 
 
 ## The Four Quadrants
 
-| Quadrant | Purpose |
-|---|---|
-| **Inbox** | Capture and organize new tasks. |
-| **Do** | Tasks that require action and attention. |
-| **Schedule** | Tasks with specific deadlines. |
-| **Reference** | Information and tasks to keep for later. |
+| Quadrant   | Purpose                                  |
+| ---------- | ---------------------------------------- |
+| **Inbox**  | Capture and organize new tasks.          |
+| **Do**     | Tasks that require action and attention. |
+| **QUEUED** | Tasks with specific deadlines.           |
+| **IDEAS**  | Information and tasks to keep for later. |
 
 MOVA keeps task importance independent from task location, allowing you to organize your work according to your own priorities.
 

@@ -7,7 +7,7 @@ export function LogoutUser() {
   const handleLogout = async () => {
     try {
       if (user) {
-        await logout();      
+        await logout();
       }
     } catch (error) {
       setLogoutUser(false);
@@ -35,7 +35,7 @@ export function LogoutUser() {
             <div className="mt-6 flex justify-end gap-2.5 pt-4 border-t border-white/10 ">
               <button
                 type="button"
-                 onClick={() => setLogoutUser(false)}
+                onClick={() => setLogoutUser(false)}
                 className="rounded border  cursor-pointer border-white/20  bg-zinc-800 px-4 py-2 text-sm font-medium text-zinc-300 transition hover:bg-zinc-700"
               >
                 Cancel
@@ -54,5 +54,5 @@ export function LogoutUser() {
         </div>
       )}
     </>
-  )
+  );
 }

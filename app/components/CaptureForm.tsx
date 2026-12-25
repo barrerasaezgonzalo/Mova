@@ -5,8 +5,8 @@ export function CaptureForm() {
   const {
     title,
     setTitle,
-    important,
-    setImportant,
+    featured,
+    setfeatured,
     dueDate,
     setDueDate,
     handleAddTask,
@@ -42,14 +42,14 @@ export function CaptureForm() {
             <label className="flex cursor-pointer items-center gap-2 rounded border border-white/20 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-400 transition focus-within:border-orange-400/70 focus-within:ring-1 focus-within:ring-orange-400/20">
               <input
                 type="checkbox"
-                checked={important}
-                onChange={(e) => setImportant(e.target.checked)}
+                checked={featured}
+                onChange={(e) => setfeatured(e.target.checked)}
                 className="h-4 w-4 appearance-none cursor-pointer border border-white/20 bg-zinc-800
                         checked:border-orange-400 checked:bg-orange-400
                         after:block after:text-center after:text-xs after:font-bold after:leading-3.5 after:text-zinc-950
                         checked:after:content-['✓']"
               />
-              Important
+              featured
             </label>
           </div>
           <div className="flex items-center gap-2">

@@ -1,137 +1,142 @@
-
 import { Task } from "@/app/types";
 import { useTasksContext } from "@/app/providers/TasksProvider";
 import {
-    Circle,
-    CircleCheck,
-    SquarePen,
-    StickyNote,
-    Trash
+  Circle,
+  CircleCheck,
+  SquarePen,
+  StickyNote,
+  Trash,
 } from "lucide-react";
 import { formatDate, getOverdueDays } from "@/app/lib/utils";
 
 export function QuadrantTasks({ task }: { task: Task }) {
-    const {
-        handleDragStart,
-        setDraggedTaskId,
-        setDragOverQuadrant,
-        draggedTaskId,
-        handleToggleComplete,
-        handleToggleNote,
-        handleOpenEdit,
-        handleRequestDelete,
-        expandedTaskId
-    } = useTasksContext();
+  const {
+    handleDragStart,
+    setDraggedTaskId,
+    setDragOverQuadrant,
+    draggedTaskId,
+    handleToggleComplete,
+    handleToggleNote,
+    handleOpenEdit,
+    handleRequestDelete,
+    expandedTaskId,
+  } = useTasksContext();
 
-    const isExpanded = expandedTaskId === task.id;
+  const isExpanded = expandedTaskId === task.id;
 
-    return (
-        <li
-            draggable
-            onDragStart={(e) => handleDragStart(e, task.id)}
-            onDragEnd={() => {
-                setDraggedTaskId(null);
-                setDragOverQuadrant(null);
-            }}
-            className={`group relative  cursor-grab flex flex-col rounded-lg border border-white/20 bg-zinc-950/30 px-3.5 py-3 shadow-sm transition hover:border-zinc-700 hover:bg-zinc-950/50 ${draggedTaskId === task.id ? "opacity-40" : "opacity-100"
-                }`}
-        >
-            <div className="flex items-center justify-between gap-3">
-                <div className="flex min-w-0 flex-1 items-start gap-3">
-                    <button
-                        type="button"
-                        onClick={() => handleToggleComplete(task.id)}
-                        aria-label="Mark as complete"
-                        className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${task.completed
-                            ? "text-zinc-950"
-                            : "text-transparent"
-                            }`}
-                    >
-                        {task.completed ? (
-                            <CircleCheck className="h-5 w-5 text-emerald-500" />
-                        ) : (
-                            <Circle className="h-5 w-5 text-zinc-500 transition hover:text-emerald-500" />
-                        )}
-                    </button>
-
-                    <div className="flex min-w-0 flex-1 flex-col">
-                        <span
-                            className={`flex items-center gap-2 truncate text-sm ${task.completed
-                                ? "text-zinc-500 line-through"
-                                : "text-zinc-100"
-                                }`}
-                        >
-                            {task.title}
-
-                            {task.important && (
-                                <span className="ml-2 inline-flex items-center gap-1.5 rounded border border-red-500/20 bg-red-500/10 px-2.5 py-0.5 text-[10px] text-red-400 select-none">
-                                    Important
-                                </span>
-                            )}
-                        </span>
-
-                        {(task.dueDate || task.note) && (
-                            <div className="mr-2 mt-2 flex flex-wrap items-center gap-2.5 text-[11px]">
-                                {task.dueDate && (
-                                    <span className="flex items-center gap-1 text-zinc-400">
-                                        <span className={getOverdueDays(task.dueDate) ? "text-red-400" : "text-zinc-400"}>
-                                            {formatDate(task.dueDate)}
-                                            {getOverdueDays(task.dueDate) > 0 && (
-                                                <span>{' '}{getOverdueDays(task.dueDate)} days overdue.</span>
-                                            )}
-                                        </span>
-                                    </span>
-                                )}
-
-
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <div
-                    className="relative flex shrink-0 items-center gap-2 self-end"
-                    onClick={(e) => e.stopPropagation()}
-                    >
-                    {task.note && (
-                        <button
-                            type="button"
-                            onClick={() => handleToggleNote(task.id)}
-                            className="cursor-pointer"
-                        >
-                            <StickyNote className="h-5 w-5 text-zinc-400 hover:text-zinc-200" />
-                        </button>
-                    )}
-
-                    <button
-                        type="button"
-                        aria-label="Edit task"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleOpenEdit(task);
-                        }}
-                        className="cursor-pointer"
-                    >
-                        <SquarePen className="h-5 w-5 text-zinc-400 hover:text-zinc-200" />
-                    </button>
-
-                    <button
-                        type="button"
-                        aria-label="Delete task"
-                        onClick={() => handleRequestDelete(task)}
-                        className="cursor-pointer"
-                    >
-                        <Trash className="h-5 w-5 text-zinc-400 hover:text-rose-400" />
-                    </button>
-                </div>
-            </div>
-
-            {isExpanded && task.note && (
-                <div className="mt-2.5 whitespace-pre-wrap border-t border-zinc-800/80 pt-2.5 text-xs text-zinc-300">
-                    {task.note}
-                </div>
+  return (
+    <li
+      draggable
+      onDragStart={(e) => handleDragStart(e, task.id)}
+      onDragEnd={() => {
+        setDraggedTaskId(null);
+        setDragOverQuadrant(null);
+      }}
+      className={`group relative  cursor-grab flex flex-col rounded-lg border border-white/20 bg-zinc-950/30 px-3.5 py-3 shadow-sm transition hover:border-zinc-700 hover:bg-zinc-950/50 ${
+        draggedTaskId === task.id ? "opacity-40" : "opacity-100"
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-3">
+          <button
+            type="button"
+            onClick={() => handleToggleComplete(task.id)}
+            aria-label="Mark as complete"
+            className={`flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-full transition ${
+              task.completed ? "text-zinc-950" : "text-transparent"
+            }`}
+          >
+            {task.completed ? (
+              <CircleCheck className="h-5 w-5 text-emerald-500" />
+            ) : (
+              <Circle className="h-5 w-5 text-zinc-500 transition hover:text-emerald-500" />
             )}
-        </li>
-    );
+          </button>
+
+          <div className="flex min-w-0 flex-1 flex-col">
+            <span
+              className={`flex items-center gap-2 truncate text-sm ${
+                task.completed ? "text-zinc-500 line-through" : "text-zinc-100"
+              }`}
+            >
+              {task.title}
+
+              {task.featured && (
+                <span className="ml-2 inline-flex items-center gap-1.5 rounded border border-red-500/20 bg-red-500/10 px-2.5 py-0.5 text-[10px] text-red-400 select-none">
+                  featured
+                </span>
+              )}
+            </span>
+
+            {(task.dueDate || task.note) && (
+              <div className="mr-2 mt-2 flex flex-wrap items-center gap-2.5 text-[11px]">
+                {task.dueDate && (
+                  <span className="flex items-center gap-1 text-zinc-400">
+                    <span
+                      className={
+                        getOverdueDays(task.dueDate)
+                          ? "text-red-400"
+                          : "text-zinc-400"
+                      }
+                    >
+                      {formatDate(task.dueDate)}
+                      {getOverdueDays(task.dueDate) > 0 && (
+                        <span>
+                          {" "}
+                          {getOverdueDays(task.dueDate)} days overdue.
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div
+          className="relative flex shrink-0 items-center gap-2 self-end"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {task.note && (
+            <button
+              type="button"
+              onClick={() => handleToggleNote(task.id)}
+              className="cursor-pointer"
+            >
+              <StickyNote className="h-5 w-5 text-zinc-400 hover:text-zinc-200" />
+            </button>
+          )}
+
+          <button
+            type="button"
+            aria-label="Edit task"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleOpenEdit(task);
+            }}
+            className="cursor-pointer"
+          >
+            <SquarePen className="h-5 w-5 text-zinc-400 hover:text-zinc-200" />
+          </button>
+
+          <button
+            type="button"
+            aria-label="Delete task"
+            onClick={() => handleRequestDelete(task)}
+            className="cursor-pointer"
+          >
+            <Trash className="h-5 w-5 text-zinc-400 hover:text-rose-400" />
+          </button>
+        </div>
+      </div>
+
+      {isExpanded && task.note && (
+        <div className="mt-2.5 whitespace-pre-wrap border-t border-zinc-800/80 pt-2.5 text-xs text-zinc-300">
+          {task.note}
+        </div>
+      )}
+    </li>
+  );
 }

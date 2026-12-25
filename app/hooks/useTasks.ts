@@ -34,7 +34,7 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [tasksError, setTasksError] = useState<string | null>(null);
   const [title, setTitle] = useState<string>("");
-  const [important, setImportant] = useState<boolean>(false);
+  const [featured, setfeatured] = useState<boolean>(false);
   const [dueDate, setDueDate] = useState<string>("");
   const [draggedTaskId, setDraggedTaskId] = useState<string | null>(null);
   const [dragOverQuadrant, setDragOverQuadrant] = useState<QuadrantId | null>(
@@ -46,11 +46,13 @@ export function useTasks() {
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [logoutUser, setLogoutUser] = useState(false);
   const [originalNote, setOriginalNote] = useState<string>("");
-   const [isImprovingNote, setIsImprovingNote] = useState<boolean>(false);
+  const [isImprovingNote, setIsImprovingNote] = useState<boolean>(false);
 
   const handleImproveNote = async () => {
     if (!editingTask || isImprovingNote) return;
-    const sourceNote = editingTask.note?.trim() ? editingTask.note : editingTask.title;
+    const sourceNote = editingTask.note?.trim()
+      ? editingTask.note
+      : editingTask.title;
     if (!sourceNote.trim()) return;
 
     setIsImprovingNote(true);
@@ -61,7 +63,7 @@ export function useTasks() {
         body: JSON.stringify({
           title: editingTask.title,
           dueDate: editingTask.dueDate,
-          important: editingTask.important,
+          featured: editingTask.featured,
           note: sourceNote,
         }),
       });
@@ -115,11 +117,11 @@ export function useTasks() {
 
     const newTask: Omit<Task, "id"> = {
       title: trimmedTitle,
-      important,
+      featured,
       dueDate,
       note: "",
       completed: false,
-      quadrant: (important ? "action" : "inbox") as QuadrantId,
+      quadrant: (featured ? "action" : "inbox") as QuadrantId,
     };
 
     try {
@@ -128,7 +130,7 @@ export function useTasks() {
 
       setTasks((prev) => [createdTask, ...prev]);
       setTitle("");
-      setImportant(false);
+      setfeatured(false);
       setDueDate("");
     } catch (error) {
       const message = getErrorMessage(error);
@@ -190,11 +192,11 @@ export function useTasks() {
     }
   };
 
- const handleOpenEdit = (task: Task) => {
+  const handleOpenEdit = (task: Task) => {
     setOriginalNote(task.note ?? "");
     setEditingTask({ ...task });
     setOpenMenuId(null);
-};
+  };
 
   const handleSaveEdit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -204,7 +206,7 @@ export function useTasks() {
     const updatedTask: Task = {
       ...editingTask,
       title: editingTask.title.trim(),
-      quadrant: (editingTask.important
+      quadrant: (editingTask.featured
         ? "action"
         : editingTask.quadrant) as QuadrantId,
     };
@@ -282,7 +284,7 @@ export function useTasks() {
     }
   };
 
-  const filteredTasks:Task[] = tasks.filter((task) =>
+  const filteredTasks: Task[] = tasks.filter((task) =>
     task.title.toLowerCase().includes(search.toLowerCase()),
   );
 
@@ -303,8 +305,8 @@ export function useTasks() {
     dragOverQuadrant,
     setDragOverQuadrant,
     handleAddTask,
-    important,
-    setImportant,
+    featured,
+    setfeatured,
     dueDate,
     setDueDate,
     title,
@@ -331,4 +333,4 @@ export function useTasks() {
     setIsImprovingNote,
     handleImproveNote,
   };
-} 
+}

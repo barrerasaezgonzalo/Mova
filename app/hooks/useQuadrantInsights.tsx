@@ -1,100 +1,97 @@
-
 "use client";
 
 import { useCallback, useState } from "react";
-import type { InsightsMap, InsightsResponse, LoadingMap, QuadrantId, SerializedTaskPayload, Task } from "@/app/types";
-
+import type {
+  InsightsMap,
+  InsightsResponse,
+  LoadingMap,
+  QuadrantId,
+  SerializedTaskPayload,
+  Task,
+} from "@/app/types";
 
 function buildEmptyInsights(): InsightsMap {
-    return {
-        INBOX: "",
-        ACTION: "",
-        SCHEDULE: "",
-        REFERENCE: "",
-    };
+  return {
+    INBOX: "",
+    ACTION: "",
+    QUEUED: "",
+    IDEAS: "",
+  };
 }
 
 function buildLoadingState(): LoadingMap {
-    return {
-        INBOX: false,
-        ACTION: false,
-        SCHEDULE: false,
-        REFERENCE: false,
-    };
+  return {
+    INBOX: false,
+    ACTION: false,
+    QUEUED: false,
+    IDEAS: false,
+  };
 }
 
 export function useQuadrantInsights(tasks: Task[]) {
-    const [insights, setInsights] = useState<InsightsMap>(
-        buildEmptyInsights
-    );
+  const [insights, setInsights] = useState<InsightsMap>(buildEmptyInsights);
 
-    const [loading, setLoading] = useState<LoadingMap>(
-        buildLoadingState
-    );
+  const [loading, setLoading] = useState<LoadingMap>(buildLoadingState);
 
-    const generateInsight = useCallback(
-        async (quadrant: QuadrantId): Promise<void> => {
-            if (loading[quadrant]) return;
+  const generateInsight = useCallback(
+    async (quadrant: QuadrantId): Promise<void> => {
+      if (loading[quadrant]) return;
 
-            const quadrantTasks = tasks.filter(
-                (task) => task.quadrant === quadrant
-            );
+      const quadrantTasks = tasks.filter((task) => task.quadrant === quadrant);
 
-            if (quadrantTasks.length === 0) return;
+      if (quadrantTasks.length === 0) return;
 
-            setLoading((prev) => ({
-                ...prev,
-                [quadrant]: true,
-            }));
+      setLoading((prev) => ({
+        ...prev,
+        [quadrant]: true,
+      }));
 
-            try {
-                const payload: SerializedTaskPayload[] = quadrantTasks.map(
-                    (task) => ({
-                        id: task.id,
-                        title: task.title,
-                        quadrant: task.quadrant,
-                        completed: task.completed,
-                        important: task.important,
-                        dueDate: task.dueDate || null,
-                    })
-                );
+      try {
+        const payload: SerializedTaskPayload[] = quadrantTasks.map((task) => ({
+          id: task.id,
+          title: task.title,
+          quadrant: task.quadrant,
+          completed: task.completed,
+          featured: task.featured,
+          dueDate: task.dueDate || null,
+        }));
 
-                const response = await fetch("/api/quadrant-insights", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        quadrant,
-                        tasks: payload,
-                    }),
-                });
+        const response = await fetch("/api/quadrant-insights", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            quadrant,
+            tasks: payload,
+          }),
+        });
 
-                const data = (await response.json()) as InsightsResponse;
+        const data = (await response.json()) as InsightsResponse;
 
-                if (!response.ok) {
-                    throw new Error(data.error ?? "AI request failed");
-                }
+        if (!response.ok) {
+          throw new Error(data.error ?? "AI request failed");
+        }
 
-                setInsights((prev) => ({
-                    ...prev,
-                    [quadrant]: data.insight ?? "",
-                }));
-            } catch (error) {
-                console.error("Error generating quadrant insight:", error);
-            } finally {
-                setLoading((prev) => ({
-                    ...prev,
-                    [quadrant]: false,
-                }));
-            }
-        },
-        [tasks, loading]
-    );
+        setInsights((prev) => ({
+          ...prev,
+          [quadrant]: data.insight ?? "",
+        }));
+      } catch (error) {
+        console.error("Error generating quadrant insight:", error);
+      } finally {
+        setLoading((prev) => ({
+          ...prev,
+          [quadrant]: false,
+        }));
+      }
+    },
+    [tasks, loading],
+  );
 
-    return {
-        insights,
-        loading,
-        generateInsight,
-    };
+  return {
+    insights,
+    loading,
+    generateInsight,
+  };
 }

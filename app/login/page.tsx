@@ -42,9 +42,7 @@ export default function LoginPage() {
           </h1>
 
           <p className="mt-2 text-sm text-neutral-500">
-            {isLoggedIn
-              ? user?.email
-              : "Log in to access your session."}
+            {isLoggedIn ? user?.email : "Log in to access your session."}
           </p>
         </div>
 
